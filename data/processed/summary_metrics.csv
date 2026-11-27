@@ -1,0 +1,22 @@
+metric,value
+Seasons analyzed,2010-2024
+Regular-season games,3903
+Close games (<=7 pts),1867
+Share of games that are close,0.4783
+Team-seasons,480
+Correlation: close win % year N vs N+1,0.057
+Correlation: non-close win % year N vs N+1,0.405
+Correlation: point differential year N vs N+1,0.415
+Correlation: close win % vs wins over expected (same season),0.845
+High (>=65%) close win %: team-seasons,99
+High (>=65%) close win %: avg close win % (year N),0.7746
+High (>=65%) close win %: avg close win % (year N+1),0.4998
+High (>=65%) close win %: avg win change next season,-2.49
+Middle (35-65%) close win %: team-seasons,230
+Middle (35-65%) close win %: avg close win % (year N),0.5068
+Middle (35-65%) close win %: avg close win % (year N+1),0.5064
+Middle (35-65%) close win %: avg win change next season,0.15
+Low (<=35%) close win %: team-seasons,119
+Low (<=35%) close win %: avg close win % (year N),0.2492
+Low (<=35%) close win %: avg close win % (year N+1),0.4722
+Low (<=35%) close win %: avg win change next season,1.92
