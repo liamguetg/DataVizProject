@@ -4,6 +4,7 @@ Regular-season games,3903
 Close games (<=7 pts),1867
 Share of games that are close,0.4783
 Team-seasons,480
+Close-game odds adjustment factor (k),0.594
 Correlation: close win % year N vs N+1,0.057
 Correlation: non-close win % year N vs N+1,0.405
 Correlation: point differential year N vs N+1,0.415
@@ -20,3 +21,15 @@ Low (<=35%) close win %: team-seasons,119
 Low (<=35%) close win %: avg close win % (year N),0.2492
 Low (<=35%) close win %: avg close win % (year N+1),0.4722
 Low (<=35%) close win %: avg win change next season,1.92
+Correlation: close win % vs expected close win % from odds (same season),0.43
+Correlation: expected close win % from odds year N vs N+1,0.552
+Correlation: close wins over expected year N vs N+1,-0.034
+Above expected (+1.5 or more): team-seasons,63
+Above expected (+1.5 or more): avg close wins over expected (year N),2.19
+Above expected (+1.5 or more): avg close wins over expected (year N+1),-0.05
+As expected: team-seasons,329
+As expected: avg close wins over expected (year N),-0.05
+As expected: avg close wins over expected (year N+1),-0.01
+Below expected (-1.5 or less): team-seasons,56
+Below expected (-1.5 or less): avg close wins over expected (year N),-2.17
+Below expected (-1.5 or less): avg close wins over expected (year N+1),0.13

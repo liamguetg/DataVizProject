@@ -1,0 +1,33 @@
+team,team_name,conference,division,seasons,close_games,close_record,close_win_pct,expected_close_win_pct,expected_close_wins,close_wins_over_expected,avg_close_wins_over_expected_per_season,seasons_above_expected,seasons_below_expected,seasons_at_or_above_threshold,seasons_at_or_below_threshold,best_season,best_season_close_wins_over_expected,worst_season,worst_season_close_wins_over_expected,chance_at_least_this_many_close_wins,chance_at_most_this_many_close_wins
+PIT,Pittsburgh Steelers,AFC,AFC North,15,134,82-50-2,0.6194,0.5343,71.6,11.4,0.76,9,6,4,1,2023,3.56,2013,-1.75,0.0231,0.9851
+LV,Las Vegas Raiders,AFC,AFC West,15,120,64-56,0.5333,0.451,54.13,9.87,0.66,9,6,4,1,2016,3.24,2022,-2.37,0.0394,0.9741
+MIA,Miami Dolphins,AFC,AFC East,15,107,60-47,0.5607,0.4824,51.62,8.38,0.56,7,8,4,0,2016,3.15,2011,-1.03,0.0592,0.9608
+IND,Indianapolis Colts,AFC,AFC South,15,128,71-56-1,0.5586,0.4937,63.2,8.3,0.55,9,6,5,1,2012,4.12,2021,-1.55,0.0745,0.948
+WAS,Washington Commanders,NFC,NFC East,15,116,61-53-2,0.5345,0.4657,54.02,7.98,0.53,10,5,4,1,2024,2.85,2013,-1.92,0.0773,0.9467
+KC,Kansas City Chiefs,AFC,AFC West,15,119,74-45,0.6218,0.5553,66.08,7.92,0.53,8,7,3,1,2024,3.51,2017,-2.07,0.0778,0.9467
+LA,Los Angeles Rams,NFC,NFC West,15,104,53-50-1,0.5144,0.4778,49.69,3.81,0.25,8,7,2,1,2024,2.16,2011,-1.56,0.2667,0.7953
+ARI,Arizona Cardinals,NFC,NFC West,15,109,53-54-2,0.4954,0.4651,50.7,3.3,0.22,7,8,3,1,2017,2.32,2016,-2.03,0.2885,0.7754
+MIN,Minnesota Vikings,NFC,NFC North,15,119,61-56-2,0.521,0.4938,58.77,3.23,0.22,9,6,3,3,2022,3.9,2011,-2.79,0.3101,0.753
+TEN,Tennessee Titans,AFC,AFC South,15,122,62-60,0.5082,0.4949,60.38,1.62,0.11,8,7,3,1,2021,2.04,2015,-1.59,0.4178,0.6525
+GB,Green Bay Packers,NFC,NFC North,15,113,63-48-2,0.5664,0.5536,62.55,1.45,0.1,7,8,3,1,2014,1.87,2010,-1.6,0.4197,0.6552
+NO,New Orleans Saints,NFC,NFC South,15,108,59-49,0.5463,0.5353,57.81,1.19,0.08,9,6,1,1,2019,2.28,2014,-1.55,0.4468,0.6295
+SEA,Seattle Seahawks,NFC,NFC West,15,123,67-55-1,0.5488,0.5407,66.5,1.0,0.07,8,7,2,2,2019,3.07,2015,-2.24,0.4666,0.6066
+HOU,Houston Texans,AFC,AFC South,15,121,60-60-1,0.5,0.494,59.77,0.73,0.05,7,8,4,2,2016,3.09,2013,-3.69,0.493,0.5811
+NYJ,New York Jets,AFC,AFC East,15,110,51-59,0.4636,0.4586,50.45,0.55,0.04,9,6,2,1,2013,2.68,2024,-2.86,0.4952,0.5823
+PHI,Philadelphia Eagles,NFC,NFC East,15,115,61-53-1,0.5348,0.5344,61.45,0.05,0.0,8,7,2,2,2024,1.72,2016,-2.37,0.5271,0.5496
+NE,New England Patriots,AFC,AFC East,15,106,59-47,0.5566,0.5569,59.04,-0.04,-0.0,8,7,1,0,2010,1.63,2012,-1.23,0.5445,0.5361
+DAL,Dallas Cowboys,NFC,NFC East,15,117,60-57,0.5128,0.5188,60.7,-0.7,-0.05,7,8,2,3,2018,3.28,2010,-2.99,0.59,0.4848
+DET,Detroit Lions,NFC,NFC North,15,131,62-67-2,0.4809,0.4874,63.84,-0.84,-0.06,9,6,2,2,2014,1.93,2012,-2.53,0.6035,0.4672
+ATL,Atlanta Falcons,NFC,NFC South,15,133,68-65,0.5113,0.521,69.3,-1.3,-0.09,6,9,3,2,2010,1.99,2020,-3.26,0.6251,0.4435
+NYG,New York Giants,NFC,NFC East,15,114,50-63-1,0.443,0.4592,52.35,-1.85,-0.12,8,7,2,2,2016,2.3,2024,-2.53,0.6761,0.3962
+CHI,Chicago Bears,NFC,NFC North,15,120,55-65,0.4583,0.4832,57.98,-2.98,-0.2,8,7,1,3,2010,1.97,2022,-2.13,0.7421,0.3217
+CAR,Carolina Panthers,NFC,NFC South,15,104,45-58-1,0.4375,0.4741,49.31,-3.81,-0.25,6,9,3,4,2017,2.87,2012,-2.75,0.8157,0.243
+DEN,Denver Broncos,AFC,AFC West,15,115,52-63,0.4522,0.4898,56.33,-4.33,-0.29,5,10,2,2,2015,2.35,2022,-2.34,0.8219,0.2324
+TB,Tampa Bay Buccaneers,NFC,NFC South,15,122,55-67,0.4508,0.4867,59.37,-4.37,-0.29,6,9,1,1,2021,2.18,2014,-2.87,0.8169,0.2365
+BUF,Buffalo Bills,AFC,AFC East,15,110,51-59,0.4636,0.5058,55.64,-4.64,-0.31,7,8,1,2,2017,1.85,2021,-2.99,0.8434,0.2083
+SF,San Francisco 49ers,NFC,NFC West,15,92,42-49-1,0.462,0.5139,47.28,-4.78,-0.32,7,8,2,2,2011,1.97,2024,-2.67,0.8626,0.1906
+CIN,Cincinnati Bengals,AFC,AFC North,15,117,50-64-3,0.4402,0.4862,56.89,-5.39,-0.36,7,8,0,4,2014,1.3,2019,-2.74,0.8667,0.1791
+BAL,Baltimore Ravens,AFC,AFC North,15,130,66-64,0.5077,0.5528,71.87,-5.87,-0.39,5,10,0,1,2019,1.35,2017,-1.51,0.8745,0.1664
+JAX,Jacksonville Jaguars,AFC,AFC South,15,108,40-68,0.3704,0.4429,47.83,-7.83,-0.52,3,12,1,3,2013,1.81,2024,-2.77,0.9513,0.0726
+CLE,Cleveland Browns,AFC,AFC North,15,115,45-69-1,0.3957,0.4638,53.34,-7.84,-0.52,4,11,2,4,2023,2.16,2017,-2.53,0.9473,0.0771
+LAC,Los Angeles Chargers,AFC,AFC West,15,132,53-79,0.4015,0.5093,67.23,-14.23,-0.95,4,11,0,7,2018,1.4,2019,-3.94,0.9958,0.0071

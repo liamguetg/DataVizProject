@@ -20,6 +20,10 @@ LAST_SEASON = 2024
 CLOSE_MARGIN = 7
 # Exponent commonly used for the NFL (Football Outsiders / Pro-Football-Reference).
 PYTH_EXPONENT = 2.37
+# Standard deviation of NFL final margins around the spread; only used when moneylines are missing.
+SPREAD_SD = 13.45
+# Extra close wins (vs. betting-odds expectation) needed to count as above/below expected.
+CLUTCH_THRESHOLD = 1.5
 
 RELOCATIONS = {"SD": "LAC", "STL": "LA", "OAK": "LV"}
 
@@ -71,6 +75,95 @@ def pct(numerator, denominator):
     return round(numerator / denominator, 4) if denominator else None
 
 
+def moneyline_prob(moneyline):
+    ml = float(moneyline)
+    return -ml / (-ml + 100) if ml < 0 else 100 / (ml + 100)
+
+
+def pregame_home_prob(game):
+    """Home team's pregame win probability from betting odds, with the bookmaker margin removed."""
+    if game["home_moneyline"] and game["away_moneyline"]:
+        home = moneyline_prob(game["home_moneyline"])
+        away = moneyline_prob(game["away_moneyline"])
+        return home / (home + away)
+    # spread_line is the home team's expected margin of victory.
+    return 0.5 * (1 + math.erf(float(game["spread_line"]) / (SPREAD_SD * math.sqrt(2))))
+
+
+def logit(p):
+    return math.log(p / (1 - p))
+
+
+def sigmoid(x):
+    return 1 / (1 + math.exp(-x))
+
+
+def fit_close_game_factor(team_games):
+    """Fit k so that sigmoid(k * logit(pregame prob)) matches how often teams actually win close games.
+
+    Pregame odds cover the whole game; once a game is known to have ended close, the favourite's
+    edge is smaller, so the odds overstate favourites (and understate underdogs) in close games.
+    """
+    data = [(logit(g["pregame_win_prob"]), g["result"] == "W")
+            for g in team_games if g["is_close"] and g["result"] != "T"]
+
+    def log_likelihood(k):
+        return sum(math.log(sigmoid(k * x)) if won else math.log(1 - sigmoid(k * x)) for x, won in data)
+
+    lo, hi = 0.0, 2.0
+    for _ in range(60):
+        a, b = lo + (hi - lo) / 3, hi - (hi - lo) / 3
+        if log_likelihood(a) < log_likelihood(b):
+            lo = a
+        else:
+            hi = b
+    return (lo + hi) / 2
+
+
+def add_close_game_probs(team_games, k):
+    for g in team_games:
+        prob = sigmoid(k * logit(g["pregame_win_prob"]))
+        g["close_game_win_prob"] = round(prob, 4)
+        g["close_win_vs_expected"] = round(g["win_value"] - prob, 4) if g["is_close"] else None
+        g["pregame_win_prob"] = round(g["pregame_win_prob"], 4)
+
+
+def win_distribution(probs):
+    """Probability of each possible win total, given each game's win probability."""
+    dist = [1.0]
+    for p in probs:
+        nxt = [0.0] * (len(dist) + 1)
+        for wins, chance in enumerate(dist):
+            nxt[wins] += chance * (1 - p)
+            nxt[wins + 1] += chance * p
+        dist = nxt
+    return dist
+
+
+def chance_at_least(probs, wins):
+    return round(sum(win_distribution(probs)[wins:]), 4)
+
+
+def chance_at_most(probs, wins):
+    return round(sum(win_distribution(probs)[:wins + 1]), 4)
+
+
+def close_luck_fields(close_games):
+    """Expected close wins and how likely the actual close record was by luck alone."""
+    # Ties are left out of the chance calculations because they are neither a win nor a loss.
+    decided = [g for g in close_games if g["result"] != "T"]
+    probs = [g["close_game_win_prob"] for g in decided]
+    wins = sum(g["result"] == "W" for g in decided)
+    actual = sum(g["win_value"] for g in close_games)
+    expected = sum(g["close_game_win_prob"] for g in close_games)
+    return {
+        "expected_close_wins": round(expected, 2),
+        "close_wins_over_expected": round(actual - expected, 2),
+        "chance_at_least_this_many_close_wins": chance_at_least(probs, wins),
+        "chance_at_most_this_many_close_wins": chance_at_most(probs, wins),
+    }
+
+
 def load_team_games():
     """Reshape one row per game into one row per team per game."""
     team_games = []
@@ -82,11 +175,12 @@ def load_team_games():
             if g["home_score"] == "" or g["away_score"] == "":
                 continue
             home_score, away_score = int(g["home_score"]), int(g["away_score"])
+            home_prob = pregame_home_prob(g)
             sides = [
-                (g["home_team"], g["away_team"], home_score, away_score, "Home"),
-                (g["away_team"], g["home_team"], away_score, home_score, "Away"),
+                (g["home_team"], g["away_team"], home_score, away_score, "Home", home_prob),
+                (g["away_team"], g["home_team"], away_score, home_score, "Away", 1 - home_prob),
             ]
-            for team, opp, pf, pa, venue in sides:
+            for team, opp, pf, pa, venue, prob in sides:
                 franchise = RELOCATIONS.get(team, team)
                 margin = pf - pa
                 win = win_value(pf, pa)
@@ -109,6 +203,7 @@ def load_team_games():
                     "is_close": int(abs(margin) <= CLOSE_MARGIN),
                     "game_type": "Close (<=7)" if abs(margin) <= CLOSE_MARGIN else "Not close (>7)",
                     "overtime": int(g["overtime"] or 0),
+                    "pregame_win_prob": prob,
                 })
     return team_games
 
@@ -156,8 +251,20 @@ def build_team_seasons(team_games):
             "pyth_win_pct": round(pyth_pct, 4),
             "expected_wins": round(expected_wins, 2),
             "wins_over_expected": round(wins - expected_wins, 2),
+            "expected_close_win_pct": pct(sum(g["close_game_win_prob"] for g in close), len(close)),
+            **close_luck_fields(close),
         })
+    for row in rows:
+        row["close_vs_expected_group"] = clutch_group(row["close_wins_over_expected"])
     return rows
+
+
+def clutch_group(extra_wins):
+    if extra_wins >= CLUTCH_THRESHOLD:
+        return f"Above expected (+{CLUTCH_THRESHOLD} or more)"
+    if extra_wins <= -CLUTCH_THRESHOLD:
+        return f"Below expected (-{CLUTCH_THRESHOLD} or less)"
+    return "As expected"
 
 
 def build_year_over_year(team_seasons):
@@ -190,8 +297,61 @@ def build_year_over_year(team_seasons):
             "point_diff": cur["point_diff"],
             "next_point_diff": nxt["point_diff"],
             "close_win_pct_group": close_group(cur["close_win_pct"]),
+            "expected_close_win_pct": cur["expected_close_win_pct"],
+            "next_expected_close_win_pct": nxt["expected_close_win_pct"],
+            "close_wins_over_expected": cur["close_wins_over_expected"],
+            "next_close_wins_over_expected": nxt["close_wins_over_expected"],
+            "close_vs_expected_group": cur["close_vs_expected_group"],
         })
     return rows
+
+
+def build_team_summary(team_games, team_seasons):
+    """One row per franchise across all seasons: is close-game overperformance consistent?"""
+    seasons_by_team = defaultdict(list)
+    for s in team_seasons:
+        seasons_by_team[s["team"]].append(s)
+    close_by_team = defaultdict(list)
+    for g in team_games:
+        if g["is_close"]:
+            close_by_team[g["team"]].append(g)
+
+    rows = []
+    for team, seasons in sorted(seasons_by_team.items()):
+        close = close_by_team[team]
+        extras = [s["close_wins_over_expected"] for s in seasons]
+        best = max(seasons, key=lambda s: s["close_wins_over_expected"])
+        worst = min(seasons, key=lambda s: s["close_wins_over_expected"])
+        wins = sum(g["result"] == "W" for g in close)
+        losses = sum(g["result"] == "L" for g in close)
+        ties = sum(g["result"] == "T" for g in close)
+        name, conference, division = TEAMS[team]
+        luck = close_luck_fields(close)
+        rows.append({
+            "team": team,
+            "team_name": name,
+            "conference": conference,
+            "division": division,
+            "seasons": len(seasons),
+            "close_games": len(close),
+            "close_record": f"{wins}-{losses}" + (f"-{ties}" if ties else ""),
+            "close_win_pct": pct(wins + 0.5 * ties, len(close)),
+            "expected_close_win_pct": pct(sum(g["close_game_win_prob"] for g in close), len(close)),
+            "expected_close_wins": luck["expected_close_wins"],
+            "close_wins_over_expected": luck["close_wins_over_expected"],
+            "avg_close_wins_over_expected_per_season": round(sum(extras) / len(extras), 2),
+            "seasons_above_expected": sum(e > 0 for e in extras),
+            "seasons_below_expected": sum(e < 0 for e in extras),
+            "seasons_at_or_above_threshold": sum(e >= CLUTCH_THRESHOLD for e in extras),
+            "seasons_at_or_below_threshold": sum(e <= -CLUTCH_THRESHOLD for e in extras),
+            "best_season": best["season"],
+            "best_season_close_wins_over_expected": best["close_wins_over_expected"],
+            "worst_season": worst["season"],
+            "worst_season_close_wins_over_expected": worst["close_wins_over_expected"],
+            "chance_at_least_this_many_close_wins": luck["chance_at_least_this_many_close_wins"],
+            "chance_at_most_this_many_close_wins": luck["chance_at_most_this_many_close_wins"],
+        })
+    return sorted(rows, key=lambda r: -r["close_wins_over_expected"])
 
 
 def close_group(value):
@@ -246,6 +406,27 @@ def build_summary(team_games, team_seasons, yoy):
             (f"{group} close win %: avg close win % (year N+1)", round(mean([r["next_close_win_pct"] for r in subset]), 4)),
             (f"{group} close win %: avg win change next season", round(mean([r["win_change"] for r in subset]), 2)),
         ]
+    metrics += [
+        ("Correlation: close win % vs expected close win % from odds (same season)",
+         round(correlation([s["close_win_pct"] for s in team_seasons],
+                           [s["expected_close_win_pct"] for s in team_seasons]), 3)),
+        ("Correlation: expected close win % from odds year N vs N+1",
+         round(correlation([r["expected_close_win_pct"] for r in yoy],
+                           [r["next_expected_close_win_pct"] for r in yoy]), 3)),
+        ("Correlation: close wins over expected year N vs N+1",
+         round(correlation([r["close_wins_over_expected"] for r in yoy],
+                           [r["next_close_wins_over_expected"] for r in yoy]), 3)),
+    ]
+    for group in (f"Above expected (+{CLUTCH_THRESHOLD} or more)", "As expected",
+                  f"Below expected (-{CLUTCH_THRESHOLD} or less)"):
+        subset = [r for r in yoy if r["close_vs_expected_group"] == group]
+        metrics += [
+            (f"{group}: team-seasons", len(subset)),
+            (f"{group}: avg close wins over expected (year N)",
+             round(mean([r["close_wins_over_expected"] for r in subset]), 2)),
+            (f"{group}: avg close wins over expected (year N+1)",
+             round(mean([r["next_close_wins_over_expected"] for r in subset]), 2)),
+        ]
     return [{"metric": m, "value": v} for m, v in metrics]
 
 
@@ -260,13 +441,18 @@ def write_csv(path, rows):
 
 def main():
     team_games = load_team_games()
+    close_factor = fit_close_game_factor(team_games)
+    add_close_game_probs(team_games, close_factor)
     team_seasons = build_team_seasons(team_games)
     yoy = build_year_over_year(team_seasons)
+    team_summary = build_team_summary(team_games, team_seasons)
     summary = build_summary(team_games, team_seasons, yoy)
+    summary.insert(5, {"metric": "Close-game odds adjustment factor (k)", "value": round(close_factor, 3)})
 
     write_csv(OUT / "team_games.csv", team_games)
     write_csv(OUT / "team_seasons.csv", team_seasons)
     write_csv(OUT / "year_over_year.csv", yoy)
+    write_csv(OUT / "team_summary.csv", team_summary)
     write_csv(OUT / "summary_metrics.csv", summary)
 
     print()
